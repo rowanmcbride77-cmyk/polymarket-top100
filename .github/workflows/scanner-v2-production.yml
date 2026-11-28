@@ -59,7 +59,7 @@ jobs:
             const rate = Number(row.winRate);
             if (row.recordComplete !== true || row.settlementRecordComplete !== true ||
                 !finite(wins) || !finite(losses) || !finite(resolved) || !finite(rate) ||
-                resolved !== wins + losses || resolved < 5 || rate < 90 ||
+                resolved !== wins + losses || resolved < 10 || rate < 90 ||
                 !close(rate, wins / resolved * 100) || !hasSettlementBasis(row)) {
               throw new Error(label + " is not a complete verified 60-day settlement record");
             }
@@ -67,9 +67,9 @@ jobs:
 
           const status = await read("status.json");
           if (status.ok !== true || status.scannerVersion !== "settlement-v2") throw new Error("Scanner status failed");
-          if (status.windowDays !== 60 || status.minimumResolvedMarkets !== 5 ||
+          if (status.windowDays !== 60 || status.minimumResolvedMarkets !== 10 ||
               status.minimumWinRate !== 90 || status.consensusBuiltFromQualifiedTradersOnly !== true) {
-            throw new Error("Scanner did not use the required 60-day / 90% / 5-market qualification.");
+            throw new Error("Scanner did not use the required 60-day / 90% / 10-market qualification.");
           }
           if (status.earlyExitsExcluded !== true || status.earlyExitRealizedPnlPublished !== false ||
               !String(status.settlementVerification ?? "").includes("finalPrice") ||
@@ -87,7 +87,7 @@ jobs:
             const data = await read(period + ".json");
             if (data.generatedAt !== status.generatedAt) throw new Error(period + ".json timestamp does not match status.json");
             if (data.scannerVersion !== "settlement-v2" || data.qualification?.windowDays !== 60 ||
-                data.qualification?.minimumResolvedMarkets !== 5 || data.qualification?.minimumWinRate !== 90 ||
+                data.qualification?.minimumResolvedMarkets !== 10 || data.qualification?.minimumWinRate !== 90 ||
                 data.qualification?.earlyExitsIncluded !== false) {
               throw new Error(period + ".json does not use the required verified-settlement rules");
             }
@@ -117,7 +117,7 @@ jobs:
               const data = await read("consensus-" + period + ".json");
               if (data.generatedAt !== status.generatedAt ||
                   data.qualificationWindowDays !== 60 ||
-                  data.minimumResolvedMarkets !== 5 ||
+                  data.minimumResolvedMarkets !== 10 ||
                   !Array.isArray(data.consensus) ||
                   Number(data.diagnostics?.signals) !== data.consensus.length ||
                   !String(data.source ?? "").includes("settlement-qualified leaderboard traders")) {

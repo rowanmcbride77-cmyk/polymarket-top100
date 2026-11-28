@@ -73,6 +73,20 @@ test("groups only same outcome token held by multiple qualified wallets", async 
   assert.equal(result.signals[0].traders[0].qualified, true);
 });
 
+test("excludes consensus traders with fewer than 10 verified settlements", async () => {
+  const trader = {
+    ...qualifiedTrader(wallet(9)),
+    wins: 9, losses: 0, settlementWins: 9, settlementLosses: 0,
+    resolvedMarkets: 9, winRate: 100
+  };
+  const result = await buildConsensusSignals([trader], {
+    nowMs: Date.parse("2026-11-18T12:00:00Z"),
+    fetchAllPages: async () => []
+  });
+  assert.equal(result.signals.length, 0);
+  assert.equal(result.diagnostics.qualifiedWallets, 0);
+});
+
 test("suppresses a condition when both outcome sides independently reach consensus", async () => {
   const rows = [
     pos(wallet(1), "t1", "Yes"),

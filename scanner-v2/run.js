@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import { buildConsensusSignals } from "./consensus.js";
 import { projectSettlementPosition } from "./position-projection.js";
-import { buildSettlementRecord } from "./settlement.js";
+import { buildSettlementRecord, DEFAULT_QUALIFICATION } from "./settlement.js";
 import { fetchTokenResolutionIndex } from "./resolution-data.js";
 
 const DATA = "https://data-api.polymarket.com";
 const startedAt = new Date().toISOString();
-const WINDOW_DAYS = 60;
-const MIN_MARKETS = 5;
-const MIN_WIN_RATE = 90;
+const WINDOW_DAYS = DEFAULT_QUALIFICATION.windowDays;
+const MIN_MARKETS = DEFAULT_QUALIFICATION.minimumResolvedMarkets;
+const MIN_WIN_RATE = DEFAULT_QUALIFICATION.minimumWinRate;
 const CANDIDATES_PER_PERIOD = 1000;
 const POSITION_PAGE_SIZE = 1000;
 const MAX_POSITION_PAGES = 5;

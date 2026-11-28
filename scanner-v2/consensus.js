@@ -1,6 +1,7 @@
 import { fetchAllPages } from "./data-api.js";
 import { fetchTokenResolutionIndex } from "./resolution-data.js";
 import { fetchGammaMarkets } from "./gamma-api.js";
+import { DEFAULT_QUALIFICATION } from "./settlement.js";
 
 const key = value => String(value ?? "").trim().toLowerCase();
 const num = value => {
@@ -24,7 +25,7 @@ function isSettlementQualified(trader) {
   return trader?.recordComplete === true &&
     trader?.settlementRecordComplete === true &&
     wins !== null && losses !== null && resolved !== null &&
-    resolved === wins + losses && resolved >= 5 &&
+    resolved === wins + losses && resolved >= DEFAULT_QUALIFICATION.minimumResolvedMarkets &&
     rate !== null && rate >= 90 &&
     Math.abs(rate - wins / resolved * 100) <= 1e-6 &&
     basis.includes("settlement-only") && basis.includes("excluded");
