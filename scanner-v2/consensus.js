@@ -189,7 +189,7 @@ export async function buildConsensusSignals(qualifiedTraders, options = {}) {
   const nowMs = Number(options.nowMs ?? Date.now());
   const horizonHours = options.horizonHours ?? 24;
   const minimumHolders = options.minimumHolders ?? 2;
-  const strongHolders = options.strongHolders ?? 8;
+  const strongHolders = options.strongHolders ?? 2;
 
   const trustedTraders = qualifiedTraders.filter(isSettlementQualified);
   const walletRows = await fetchQualifiedOpenPositions(trustedTraders, options);

@@ -47,6 +47,22 @@ test("fails closed when a closed position has no verifiable close timestamp", ()
   assert.equal(result.reason, "missing-close-time");
 });
 
+test("excludes pre-resolution exits from aggregate settlement counts", () => {
+  const record = buildSettlementRecord(
+    [
+      { condition_id: "c1", token_id: "t1", status: "CLOSED", last_event_at: "2026-11-16T12:00:00.000Z" },
+      position("c2", "t2")
+    ],
+    [resolution("c1", "t1", 1), resolution("c2", "t2", 0)],
+    { nowMs, historyComplete: true }
+  );
+  assert.equal(record.wins, 0);
+  assert.equal(record.losses, 1);
+  assert.equal(record.resolvedMarkets, 1);
+  assert.equal(record.winRate, 0);
+  assert.equal(record.diagnostics.closedExcluded, 1);
+});
+
 test("does not count unresolved tokens or missing resolution metadata", () => {
   const record = buildSettlementRecord(
     [position("c1", "t1"), position("c2", "t2")],
@@ -69,9 +85,9 @@ test("excludes results outside the rolling 60-day window", () => {
   assert.equal(record.diagnostics.outsideWindowExcluded, 1);
 });
 
-test("requires 90 percent and at least 10 verified settlements", () => {
-  assert.equal(qualifiesForTop100({ complete: true, winRate: 90, resolvedMarkets: 10 }), true);
-  assert.equal(qualifiesForTop100({ complete: true, winRate: 100, resolvedMarkets: 9 }), false);
+test("requires 90 percent and at least 5 verified settlements", () => {
+  assert.equal(qualifiesForTop100({ complete: true, winRate: 90, resolvedMarkets: 5 }), true);
+  assert.equal(qualifiesForTop100({ complete: true, winRate: 100, resolvedMarkets: 4 }), false);
   assert.equal(qualifiesForTop100({ complete: true, winRate: 89.99, resolvedMarkets: 100 }), false);
   assert.equal(qualifiesForTop100({ complete: false, winRate: 100, resolvedMarkets: 100 }), false);
 });

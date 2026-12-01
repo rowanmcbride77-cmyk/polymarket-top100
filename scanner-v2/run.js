@@ -330,8 +330,8 @@ if (!weekLeaders.length || !monthLeaders.length) {
 }
 
 const [weekConsensus, monthConsensus] = await Promise.all([
-  buildConsensusSignals(weekLeaders, { minimumHolders: 2, strongHolders: 8, horizonHours: 24, minimumEntryUsd: 10 }),
-  buildConsensusSignals(monthLeaders, { minimumHolders: 2, strongHolders: 8, horizonHours: 24, minimumEntryUsd: 10 })
+  buildConsensusSignals(weekLeaders, { minimumHolders: 2, strongHolders: 2, horizonHours: 24, minimumEntryUsd: 10 }),
+  buildConsensusSignals(monthLeaders, { minimumHolders: 2, strongHolders: 2, horizonHours: 24, minimumEntryUsd: 10 })
 ]);
 
 const finishedAt = new Date().toISOString();
@@ -354,7 +354,7 @@ for (const [period, leaders, consensusResult] of [["week", weekLeaders, weekCons
       minimumResolvedMarkets: MIN_MARKETS,
       minimumWinRate: MIN_WIN_RATE,
       minimumHolders: 2,
-      strongHolders: 8,
+      strongHolders: 2,
       horizonHours: 24,
       minimumEntryUsd: 10
     },

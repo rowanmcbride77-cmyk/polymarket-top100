@@ -8,7 +8,7 @@
 
 export const DEFAULT_QUALIFICATION = Object.freeze({
   minimumWinRate: 90,
-  minimumResolvedMarkets: 10,
+  minimumResolvedMarkets: 5,
   windowDays: 60
 });
 

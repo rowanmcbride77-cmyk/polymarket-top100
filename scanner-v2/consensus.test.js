@@ -62,6 +62,8 @@ test("groups only same outcome token held by multiple qualified wallets", async 
   );
   assert.equal(result.signals.length, 1);
   assert.equal(result.signals[0].qualifiedWalletCount, 2);
+  assert.equal(result.signals[0].signalTier, "Strong Signals");
+  assert.equal(result.signals[0].signalStrength, "strong");
   assert.equal(result.signals[0].sameSide, 2);
   assert.equal(result.signals[0].outcome, "Yes");
   assert.equal(result.signals[0].marketMetadataVerified, true);
@@ -73,11 +75,11 @@ test("groups only same outcome token held by multiple qualified wallets", async 
   assert.equal(result.signals[0].traders[0].qualified, true);
 });
 
-test("excludes consensus traders with fewer than 10 verified settlements", async () => {
+test("excludes consensus traders with fewer than 5 verified settlements", async () => {
   const trader = {
     ...qualifiedTrader(wallet(9)),
-    wins: 9, losses: 0, settlementWins: 9, settlementLosses: 0,
-    resolvedMarkets: 9, winRate: 100
+    wins: 4, losses: 0, settlementWins: 4, settlementLosses: 0,
+    resolvedMarkets: 4, winRate: 100
   };
   const result = await buildConsensusSignals([trader], {
     nowMs: Date.parse("2026-11-18T12:00:00Z"),
@@ -85,6 +87,19 @@ test("excludes consensus traders with fewer than 10 verified settlements", async
   });
   assert.equal(result.signals.length, 0);
   assert.equal(result.diagnostics.qualifiedWallets, 0);
+});
+
+test("accepts consensus traders with exactly 5 verified settlements", async () => {
+  const trader = {
+    ...qualifiedTrader(wallet(10)),
+    wins: 5, losses: 0, settlementWins: 5, settlementLosses: 0,
+    resolvedMarkets: 5, winRate: 100
+  };
+  const result = await buildConsensusSignals([trader], {
+    nowMs: Date.parse("2026-11-18T12:00:00Z"),
+    fetchAllPages: async () => []
+  });
+  assert.equal(result.diagnostics.qualifiedWallets, 1);
 });
 
 test("suppresses a condition when both outcome sides independently reach consensus", async () => {
