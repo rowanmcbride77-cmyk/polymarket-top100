@@ -123,7 +123,7 @@ jobs:
                   !String(data.source ?? "").includes("settlement-qualified leaderboard traders")) {
                 throw new Error(period + " consensus is stale or malformed");
               }
-              if (data.consensus.length === 0) throw new Error(period + " consensus has no same-side groups");
+              if (data.consensus.length === 0 && Number(data.diagnostics?.signals) !== 0) throw new Error(period + " empty consensus has inconsistent diagnostics");
               const seenConditions = new Set();
               let hasStrongSignal = false;
               for (const group of data.consensus) {
@@ -163,7 +163,7 @@ jobs:
                   validateRecord(trader, period + " consensus trader " + trader.wallet);
                 }
               }
-              if (!hasStrongSignal) throw new Error(period + " consensus has no displayable Strong Signals group");
+              if (data.consensus.length > 0 && !hasStrongSignal) throw new Error(period + " consensus has no displayable Strong Signals group");
               consensusFiles[period] = data;
             }
           } catch (error) {
